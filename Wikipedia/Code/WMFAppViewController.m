@@ -1270,13 +1270,26 @@ NSString *const WMFLanguageVariantAlertsLibraryVersion = @"WMFLanguageVariantAle
             [self dismissPresentedViewControllers];
             [self setSelectedIndex:WMFAppTabTypePlaces];
             [self.currentTabNavigationController popToRootViewControllerAnimated:animated];
-            NSURL *articleURL = activity.wmf_linkURL;
-            if (articleURL) {
-                // For "View on a map" action to succeed, view mode has to be set to map.
-                [[self placesViewController] updateViewModeToMap];
-                [[self placesViewController] showArticleURL:articleURL];
-            }
-        } break;
+
+            WMFPlacesViewController *placesVC = [self placesViewController];
+
+            // Ensure Places always opens in map mode.
+            [placesVC updateViewModeToMap];
+
+            id latValue = activity.userInfo[@"lat"];
+            id lonValue = activity.userInfo[@"lon"];
+
+            if ([latValue isKindOfClass:[NSString class]] && [lonValue isKindOfClass:[NSString class]]) {
+                double latitude = [latValue doubleValue];
+                double longitude = [lonValue doubleValue];
+                [placesVC showLocationWithLatitude:latitude longitude:longitude];
+                break;
+          }
+          NSURL *articleURL = activity.wmf_linkURL;
+          if (articleURL) {
+              [placesVC showArticleURL:articleURL];
+          }
+      } break;
         case WMFUserActivityTypeRandom:
             [self dismissPresentedViewControllers];
             [self showRandomArticleFromShortcutWithSiteURL:[self siteURL] animated:animated];

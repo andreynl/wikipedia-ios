@@ -1265,6 +1265,13 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         }
     }
 
+    @objc func showLocation(latitude: Double, longitude: Double) {
+      loadViewIfNeeded()
+      let location = CLLocation(latitude: latitude, longitude: longitude)
+      panMapToNextLocationUpdate = false
+      zoomAndPanMapView(toLocation: location)
+    }
+
     @objc func updateViewModeToMap() {
         guard viewIfLoaded != nil else {
             return
